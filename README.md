@@ -1,29 +1,46 @@
 # DeepSkill
 
-把项目里成熟的工程方法整理成可复用的流程、约定和模板，适用于软件项目与 AI 编码协作。内容借鉴了 [onevcat/Prowl](https://github.com/onevcat/Prowl) 中公开可见的方法实践，并已改写为可跨项目采用的通用材料；不是 Prowl 源码或项目专属配置的镜像。
+把可复用的工程方法包装为 **Agent Skills**：在支持 Skills 的编码 Agent 中安装一次，Agent 可按任务需要发现并调用对应流程，而不是把整套文档塞进每个项目的上下文。
 
-## 快速开始
+## 安装到项目
 
-1. 先阅读 [`docs/methodology.md`](docs/methodology.md)，按风险挑选流程，不要求每项任务都走完整套。
-2. 新功能或重要修复从 [`templates/plan.md`](templates/plan.md) 开始；若跨模块或由多个调用方依赖，先补 [`templates/contract.md`](templates/contract.md)。
-3. 实施前写清可观察验收条件，按 [`templates/verification.md`](templates/verification.md) 选择最小充分验证。
-4. 需要重复执行的 Agent 工作，复制 [`templates/agent-skill.md`](templates/agent-skill.md) 并填入前置条件、步骤、证据与清理要求。
-5. 只有重要、持久的设计选择才记录到 [`templates/decision-log.md`](templates/decision-log.md)。
+在目标项目根目录运行：
 
-## 内容
+```bash
+npx skills add codefunny/DeepSkill
+```
 
-- `docs/methodology.md`：风险分级的端到端工程方法、文档维护和 CI 原则。
-- `docs/agent-workflow.md`：可直接采用的编码 Agent 工作约定。
-- `templates/`：方案、接口契约、验证记录、Agent Skill 和决策记录模板。
+按 CLI 提示选择需要的 Skills 和目标 Agent。Skills CLI 会将选中的技能安装到项目的 Agent Skills 目录，并可按工具支持写入对应 Agent 的目录。该仓库为私有时，安装环境需要有 GitHub 读取权限。
 
-## 原则
+安装后可在 Agent 对话中直接提出任务，例如：
 
-- 契约先行、事实可查、验证有证据。
-- 文档差异驱动、尽量少改；不把文档变成工作日志。
-- 自动化应明确前置条件、失败语义和清理路径。
-- 结果要区分通过、失败、跳过和无法判定；缺少证据不等于通过。
-- 按风险采用流程：简单改动轻量处理，复杂或高影响变更加强规划与验证。
+- “这个跨模块功能先按 `engineering-plan` 帮我整理方案和验收条件。”
+- “先用 `interface-contract` 定义 CLI 和服务之间的输入、输出与错误契约。”
+- “按 `evidence-based-verification` 为这个 UI 行为设计可观察的验证。”
+- “检查本次改动涉及的用户文档，只做有证据支持的最小同步。”
 
-## 来源与边界
+技能是否自动触发取决于所用 Agent 对 Skills 的支持和任务描述；也可直接在提示中点名。简单任务不需要强行调用复杂流程。
 
-这套方法归纳自 Prowl 的公开仓库实践：设计记录、CLI 契约、文档同步规程、Agent Skills、验证流程与 CI。具体流程应结合目标项目的语言、工具链、隐私要求和团队约定调整；本仓库不包含 Prowl 的代码或内部资料。
+## 可用技能
+
+| Skill | 适用场景 |
+| --- | --- |
+| `engineering-plan` | 重要功能、复杂修复、长期设计取舍 |
+| `interface-contract` | 多模块、多个调用方或 Agent 并行协作 |
+| `evidence-based-verification` | 设计测试断言、集成或 UI 验证方案 |
+| `documentation-sync` | 根据代码改动保守同步用户文档 |
+| `durable-decision` | 记录值得未来复用的架构和流程决策 |
+| `agent-workflow-design` | 创建安全、可复现、失败语义明确的 Agent 流程 |
+
+## 参考资料
+
+- [`docs/methodology.md`](docs/methodology.md)：完整方法论和何时采用的建议。
+- [`docs/agent-workflow.md`](docs/agent-workflow.md)：可按项目裁剪的通用 Agent 工作约定。
+- [`templates/`](templates/)：方案、契约、验证、决策与 Skill 模板。
+- [`.agents/skills/`](.agents/skills/)：技能源文件，每个 Skill 独立、按需加载。
+
+## 适配原则
+
+Skills 提供通用方法，不代替目标项目规则。落地时应补充项目自己的构建/测试命令、目录边界、分支约定、敏感数据处理和发布权限。外部安装器可能会将技能内容复制到目标项目；更新时按安装器提供的更新流程同步。
+
+这些材料归纳并改写自公开工程实践，面向跨项目复用，不包含 Prowl 源码或项目专属配置。
